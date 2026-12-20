@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a111b">
+<title>¿Por qué cada vez nos alcanza para menos? — Informe especial</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{
+  --bg:#0a111b;--panel:#111c29;--panel2:#172536;--line:#26384b;
+  --text:#edf3f8;--muted:#9aabbb;--teal:#55d6be;--red:#ff7272;
+  --amber:#f2c46d;--blue:#78aefc;--green:#76e0a5;
+  --mono:'DM Mono',monospace;--sans:'DM Sans',sans-serif;--display:'Manrope',sans-serif
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);overflow:hidden;position:relative}
+
+/* Fondo sutil animado: orbes + partículas y líneas de luz tenues */
+.ambient-bg{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 75% 8%,#13273b 0,transparent 42%),radial-gradient(ellipse at 18% 82%,#0f232c 0,transparent 45%),var(--bg)}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.22;animation:drift 22s ease-in-out infinite alternate}
+.orb.o1{width:460px;height:460px;background:#55d6be;top:-120px;left:58%}
+.orb.o2{width:380px;height:380px;background:#78aefc;bottom:-110px;left:-80px;animation-duration:28s;animation-direction:alternate-reverse}
+.orb.o3{width:290px;height:290px;background:#f2c46d;top:42%;left:32%;opacity:.08;animation-duration:34s}
+#bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85}
+
+@keyframes drift{
+  0%{transform:translate(0,0) scale(1)}
+  50%{transform:translate(36px,-26px) scale(1.06)}
+  100%{transform:translate(-28px,24px) scale(.96)}
+}
+@keyframes floatY{
+  0%,100%{transform:translateY(0px)}
+  50%{transform:translateY(-8px)}
+}
+@keyframes pulseSoft{
+  0%,100%{opacity:.82;transform:scale(1)}
+  50%{opacity:1;transform:scale(1.03)}
+}
+@keyframes spinSlow{
+  from{transform:rotate(0deg)}
+  to{transform:rotate(360deg)}
+}
+.idle-float{animation:floatY 5.5s ease-in-out infinite}
+.idle-float-slow{animation:floatY 7s ease-in-out infinite}
+.idle-pulse{animation:pulseSoft 3.8s ease-in-out infinite}
+.idle-spin{transform-origin:center;animation:spinSlow 18s linear infinite}
+
+button{font:inherit}
+.app{position:relative;z-index:1;height:100svh;display:flex;flex-direction:column}
+.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,54px);border-bottom:1px solid #ffffff12;background:#09111bcc;backdrop-filter:blur(16px);z-index:5}
+.brand{display:flex;align-items:center;gap:11px;font:500 11px var(--mono);letter-spacing:.14em;color:#d8e6ef}
+.brandmark{width:25px;height:25px;border:1px solid #55d6be88;border-radius:7px;display:grid;place-items:center;color:var(--teal);font-size:15px}
+.topmeta{display:flex;gap:18px;align-items:center;color:var(--muted);font:10px var(--mono);letter-spacing:.08em}
+.live{color:var(--green)}
+.live:before{content:"";display:inline-block;width:6px;height:6px;background:var(--green);border-radius:50%;margin:0 7px 1px 0;box-shadow:0 0 12px var(--green);animation:pulseSoft 2.4s ease-in-out infinite}
+.progress{height:2px;background:#ffffff0d}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--blue));transition:width .5s ease}
+.stage{position:relative;flex:1;overflow:hidden}
+.slide{position:absolute;inset:0;overflow:auto;padding:clamp(22px,4.5vh,52px) clamp(18px,6vw,92px) 92px;opacity:0;transform:translateX(34px) scale(.99);pointer-events:none;transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;justify-content:center}
+.slide.active{opacity:1;transform:none;pointer-events:auto}
+.slide-inner{width:min(1140px,100%);margin:auto}
+.eyebrow{font:10px var(--mono);letter-spacing:.19em;text-transform:uppercase;color:var(--teal);display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.eyebrow:before{content:"";width:25px;height:1px;background:currentColor}
+.kicker{font:10px var(--mono);color:var(--muted);letter-spacing:.1em;text-transform:uppercase}
+h1,h2,h3,p{margin-top:0}
+h1,h2,h3{font-family:var(--display);letter-spacing:-.045em}
+h1{font-size:clamp(38px,6.2vw,78px);line-height:1.02;max-width:980px;margin-bottom:22px}
+h2{font-size:clamp(26px,3.8vw,48px);line-height:1.05;margin-bottom:14px}
+h3{font-size:19px;margin-bottom:8px}
+.lead{font-size:clamp(15px,1.6vw,19px);line-height:1.6;color:#c2cfda;max-width:780px}
+.source{font:italic 11px/1.5 var(--sans);color:#a9b8c6;margin-top:10px}
+.source a,.ref a{color:#a8c9df;text-decoration:none;border-bottom:1px solid #a8c9df55}
+.source a:hover,.ref a:hover{color:white;border-color:white}
+.rule{height:1px;background:linear-gradient(90deg,var(--line),transparent);margin:20px 0}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}
+.card{background:linear-gradient(145deg,#142232ee,#101a27ee);border:1px solid #ffffff13;border-radius:15px;padding:18px;box-shadow:0 15px 45px #0002}
+.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}
+.metric{font:500 clamp(28px,3.6vw,44px) var(--mono);letter-spacing:-.08em}
+.metric.red{color:var(--red)}.metric.green{color:var(--green)}.metric.amber{color:var(--amber)}.metric.blue{color:var(--blue)}
+.label{font:10px var(--mono);letter-spacing:.13em;color:var(--muted);text-transform:uppercase;margin-bottom:8px}
+.body{color:#c5d0da;line-height:1.58;font-size:13.5px}
+.pill{display:inline-flex;border:1px solid #ffffff20;border-radius:999px;padding:5px 10px;font:10px var(--mono);color:#c8d5df;letter-spacing:.06em}
+.pill.red{border-color:#ff727255;color:#ff9a9a}.pill.green{border-color:#76e0a555;color:#8af0b4}.pill.amber{border-color:#f2c46d55;color:#f2d18d}
+
+.hero-split{display:grid;grid-template-columns:1.25fr 0.75fr;gap:28px;align-items:center}
+.illu-box{background:linear-gradient(145deg,#111d2dcc,#0c1522cc);border:1px solid #ffffff12;border-radius:20px;padding:24px;display:grid;place-items:center;box-shadow:0 20px 50px #0004}
+.illu-box svg{width:100%;max-width:290px;height:auto;display:block}
+.scene-illu{width:100%;max-height:118px;margin-bottom:10px;display:block}
+.mini-illu{width:46px;height:46px;margin-bottom:10px;display:block}
+
+.nav{height:66px;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,4vw,54px);border-top:1px solid #ffffff12;background:#09111bcc;backdrop-filter:blur(12px);z-index:5}
+.navleft,.navright{display:flex;align-items:center;gap:10px}
+.navbtn{border:1px solid #ffffff24;background:#111e2b;color:var(--text);border-radius:9px;padding:9px 14px;cursor:pointer;transition:.2s;font-size:12px}
+.navbtn:hover:not(:disabled){border-color:var(--teal);transform:translateY(-1px)}
+.navbtn.primary{background:var(--teal);color:#08131a;border-color:var(--teal);font-weight:700}
+.navbtn:disabled{opacity:.3;cursor:not-allowed;transform:none}
+.counter{font:11px var(--mono);color:var(--muted);min-width:60px;text-align:center}
+.dots{display:flex;gap:5px}
+.dot{height:4px;width:12px;background:#ffffff20;border-radius:4px;transition:.3s;cursor:pointer}
+.dot.active{width:26px;background:var(--teal)}
+
+.chartwrap{background:#0c1723e8;border:1px solid #ffffff14;border-radius:15px;padding:14px 18px 12px;position:relative;overflow:hidden}
+.charthead{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:8px}
+.charthead h3{font-size:16px;margin:0}
+.chartmeta{font:10px var(--mono);color:var(--muted)}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.axis{stroke:#71839655;stroke-width:1}
+.gridline{stroke:#71839625;stroke-width:1;stroke-dasharray:3 5}
+.tick{fill:#7f91a3;font:10px var(--mono)}
+.lineA,.lineB{fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1200;stroke-dashoffset:1200}
+.lineA{stroke:var(--teal)}.lineB{stroke:var(--blue)}
+.chart.drawn .lineA,.chart.drawn .lineB{animation:draw 1.65s cubic-bezier(.4,0,.2,1) forwards}
+.chart.drawn .point{animation:pop .35s ease both}
+.point{opacity:0;fill:var(--text)}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes pop{to{opacity:1}}
+.legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px}
+.legend span{font-size:11px;color:#b5c3cf;display:flex;align-items:center;gap:7px}
+.swatch{width:17px;height:2px;display:inline-block}
+.chartfoot{font:italic 10px/1.45 var(--sans);color:#93a5b6;margin-top:8px}
+
+.formula{font:clamp(16px,2.4vw,26px) var(--mono);color:#eaf4fa;letter-spacing:-.03em;padding:18px;border:1px solid #ffffff1b;border-radius:12px;background:#0b1621;text-align:center;overflow-x:auto;transition:all .35s ease}
+.formula sub{font-size:.58em}
+.callout{border-left:2px solid var(--teal);padding:12px 16px;background:#55d6be0c;color:#cbd8e1;line-height:1.58;font-size:13px}
+.bigcenter{text-align:center}
+.bar{height:8px;border-radius:10px;background:#ffffff12;overflow:hidden;margin:10px 0}
+.bar span{display:block;height:100%;width:0;border-radius:10px;transition:width 1.2s ease}
+.ref{font-size:11px;line-height:1.6;color:#b6c3ce;padding:11px 0;border-bottom:1px solid #ffffff10;overflow-wrap:anywhere}
+.ref em{color:#e0e8ef}
+.revealname{font:800 clamp(38px,7.5vw,88px) var(--display);letter-spacing:-.06em;color:#f3f8fb;text-align:center}
+
+/* Monitor Interactivo (Slide 10 / 09) */
+.dash-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.controls{display:flex;flex-wrap:wrap;gap:8px}
+.ctrl-btn{border:1px solid #ffffff24;background:#132131;color:var(--text);border-radius:8px;padding:8px 13px;font-size:12px;font-weight:600;cursor:pointer;transition:.2s}
+.ctrl-btn:hover:not(:disabled){transform:translateY(-1px);border-color:var(--teal)}
+.ctrl-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.ctrl-btn.red{background:#ff727222;border-color:#ff727266;color:#ffb4b4}
+.ctrl-btn.green{background:#76e0a522;border-color:#76e0a566;color:#a7f3d0}
+.ctrl-btn.amber{background:#f2c46d22;border-color:#f2c46d66;color:#fde68a}
+.ctrl-btn.blue{background:#78aefc22;border-color:#78aefc66;color:#bfdbfe}
+.badge-risk{font:700 12px var(--mono);padding:4px 10px;border-radius:999px;background:#ff727222;color:#ff9a9a;border:1px solid #ff727255;transition:.4s}
+.badge-risk.safe{background:#76e0a522;color:#8af0b4;border-color:#76e0a566}
+.chart-path{fill:none;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;transition:d .85s cubic-bezier(.22,1,.36,1),stroke .45s}
+.mini-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.mini-card{background:#0e1926e8;border:1px solid #ffffff14;border-radius:12px;padding:10px 12px;transition:border-color .4s,background .4s,box-shadow .4s}
+.mini-card.acting{border-color:#76e0a5aa;box-shadow:0 0 18px #76e0a526}
+.mini-card.revealed{border-color:#78aefc77;background:linear-gradient(180deg,#13243a,#0c1522)}
+.mini-card.revealed.is-j{border-color:#76e0a588;background:linear-gradient(180deg,#0f2d24,#0c1522)}
+.mini-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.mini-name{font:800 13px var(--display);color:#edf3f8}
+.mini-card.is-j .mini-name{color:var(--green)}
+.mini-val{font:600 12px var(--mono)}
+.mini-desc{font-size:11px;color:#b2c1cf;line-height:1.35;margin-top:4px;min-height:30px}
+.mini-full{font-size:11px;color:#e2e8f0;margin-top:4px;display:none;line-height:1.3}
+.mini-card.revealed .mini-full{display:block}
+.mini-src{font:italic 9.5px/1.35 var(--sans);color:#8297ab;margin-top:4px;display:none}
+.mini-card.revealed .mini-src{display:block}
+
+/* Modal Pearson */
+.overlay{position:fixed;inset:0;background:rgba(5,9,15,.88);backdrop-filter:blur(10px);display:flex;align-items:center;justify-content:center;z-index:60;opacity:0;pointer-events:none;transition:opacity .3s ease}
+.overlay.show{opacity:1;pointer-events:auto}
+.modal{background:#101b29;border:1px solid #55d6be66;border-radius:18px;max-width:780px;width:92%;padding:28px;box-shadow:0 24px 70px #0009;text-align:center}
+.sub-tabs{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 6px}
+.sub-tag{font:600 11px var(--mono);padding:5px 11px;border-radius:999px;border:1px solid #ffffff22;background:#162436;color:#c5d0da;cursor:pointer;transition:.2s}
+.sub-tag.active{background:var(--teal);color:#08131a;border-color:var(--teal)}
+.formula-highlight{color:var(--green);font-weight:700}
+
+@media(max-width:900px){.topmeta .hide{display:none}.hero-split{grid-template-columns:1fr}.span4,.span5,.span6,.span7,.span8{grid-column:span 12}.mini-grid{grid-template-columns:repeat(2,1fr)}.dots{display:none}}
+</style>
+</head>
+<body>
+<div class="ambient-bg" aria-hidden="true">
+  <div class="orb o1"></div>
+  <div class="orb o2"></div>
+  <div class="orb o3"></div>
+</div>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+<div class="app">
+<header class="topbar">
+  <div class="brand"><span class="brandmark">∿</span> OBSERVATORIO DE SISTEMAS COMPLEJOS</div>
+  <div class="topmeta"><span class="hide">REPORTE ESPECIAL · 2026</span><span class="live">SESIÓN ACTIVA</span></div>
+</header>
+<div class="progress"><span id="progress"></span></div>
+
+<main class="stage" id="stage">
+  <!-- 01 PORTADA -->
+  <section class="slide active"><div class="slide-inner hero-split">
+    <div>
+      <div class="eyebrow">Reporte de investigación · Serie especial</div>
+      <div class="kicker">Unidad de análisis multivariable / Documento 026-12</div>
+      <h1>¿Por qué cada vez nos <span style="color:var(--teal)">alcanza</span> para menos?</h1>
+      <p class="lead">Todo sube y el sueldo rinde menos. Al revisar los datos con calma, aparecen tres factores que parecen no tener relación entre sí… y una sola variable que mantiene el equilibrio.</p>
+      <div class="rule"></div>
+      <div class="grid">
+        <div class="span4"><div class="label">Enfoque</div><div class="body">Estudio estadístico de largo plazo</div></div>
+        <div class="span4"><div class="label">Datos</div><div class="body">Series históricas reales (EE. UU.)</div></div>
+        <div class="span4"><div class="label">Estado</div><div class="body"><span class="pill green">Reporte consolidado</span></div></div>
+      </div>
+    </div>
+    <div class="illu-box idle-float-slow">
+      <svg viewBox="0 0 260 220" fill="none" stroke="currentColor">
+        <circle cx="130" cy="110" r="88" stroke="#55d6be22" stroke-width="2" stroke-dasharray="6 6"/>
+        <rect x="46" y="130" width="26" height="58" rx="6" fill="#ff727233" stroke="#ff7272" stroke-width="2"/>
+        <rect x="88" y="96" width="26" height="92" rx="6" fill="#f2c46d33" stroke="#f2c46d" stroke-width="2"/>
+        <rect x="130" y="68" width="26" height="120" rx="6" fill="#78aefc33" stroke="#78aefc" stroke-width="2"/>
+        <rect x="172" y="112" width="26" height="76" rx="6" fill="#76e0a533" stroke="#76e0a5" stroke-width="2"/>
+        <path d="M40 112 L90 88 L142 64 L198 44" stroke="#55d6be" stroke-width="3" stroke-linecap="round"/>
+        <circle class="idle-pulse" cx="198" cy="44" r="6" fill="#55d6be"/>
+        <circle cx="90" cy="88" r="4" fill="#0a111b" stroke="#55d6be" stroke-width="2"/>
+        <circle cx="142" cy="64" r="4" fill="#0a111b" stroke="#55d6be" stroke-width="2"/>
+      </svg>
+    </div>
+  </div></section>
+
+  <!-- 02 PLANTEAMIENTO -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">01 / Planteamiento del problema</div>
+    <h2>No es solo «que todo suba» ni «que falte salario».</h2>
+    <p class="lead">El resultado se nota cada mes: <strong>el dinero rinde menos</strong>. Al cruzar series históricas reales, destacan tres presiones que llevan décadas moviéndose casi al mismo ritmo.</p>
+    <div class="grid" style="margin-top:20px">
+      <div class="card span4">
+        <svg class="mini-illu idle-float" viewBox="0 0 48 48" fill="none"><path d="M8 22L24 9l16 13v17a3 3 0 01-3 3H11a3 3 0 01-3-3V22z" stroke="#ff7272" stroke-width="2.5"/><path d="M19 42V29h10v13" stroke="#ff7272" stroke-width="2.5"/><circle cx="34" cy="14" r="5" fill="#ff727233" stroke="#ff7272" stroke-width="2"/></svg>
+        <div class="label">Variable K</div><h3>Robos en viviendas</h3><p class="body">El impacto directo de la inseguridad y el gasto adicional para proteger el hogar.</p>
+      </div>
+      <div class="card span4">
+        <svg class="mini-illu idle-float-slow" viewBox="0 0 48 48" fill="none"><circle cx="15" cy="18" r="6" stroke="#f2c46d" stroke-width="2.5"/><circle cx="33" cy="18" r="6" stroke="#f2c46d" stroke-width="2.5"/><circle cx="24" cy="13" r="6" stroke="#f2c46d" stroke-width="2.5"/><path d="M8 38c0-6 5-10 16-10s16 4 16 10" stroke="#f2c46d" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div class="label">Variable M₁</div><h3>Nacimientos múltiples</h3><p class="body">Cuando nacen trillizos o más, los gastos de crianza y atención médica se multiplican.</p>
+      </div>
+      <div class="card span4">
+        <svg class="mini-illu idle-float" viewBox="0 0 48 48" fill="none"><path d="M15 22c0-6 4-11 9-11s9 5 9 11H15z" stroke="#78aefc" stroke-width="2.5"/><path d="M13 22h22l-4 18H17L13 22z" stroke="#78aefc" stroke-width="2.5"/><path d="M24 11V6" stroke="#78aefc" stroke-width="2" stroke-linecap="round"/></svg>
+        <div class="label">Variable M₂</div><h3>Consumo de helado de yogur</h3><p class="body">Gastos pequeños que, al acumularse sin control, terminan afectando el presupuesto mensual.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 03 VARIABLE K -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">02 / Variable K · Seguridad en el hogar</div>
+    <h2>El costo de la inseguridad en casa</h2>
+    <p class="lead">Los robos en viviendas en Maryland siguen una tendencia casi idéntica a la de una variable registrada en todo Estados Unidos.</p>
+    <div class="grid" style="margin-top:16px">
+      <div class="span8"><div class="chartwrap">
+        <div class="charthead"><h3>Variable K y tasa de robos en viviendas (Maryland)</h3><span class="chartmeta">1985—2022 · n = 38</span></div>
+        <svg class="chart" id="chartKevin" viewBox="0 0 760 280"></svg>
+        <div class="legend"><span><i class="swatch" style="background:var(--teal)"></i>Variable K (índice)</span><span><i class="swatch" style="background:var(--blue)"></i>Robos en viviendas (índice)</span></div>
+        <div class="chartfoot">*Series normalizadas (0–100) para comparar tendencias en el mismo periodo.</div>
+      </div></div>
+      <div class="card span4">
+        <svg class="scene-illu idle-float-slow" viewBox="0 0 240 120" fill="none">
+          <rect x="34" y="54" width="84" height="52" rx="6" fill="#172536" stroke="#ff7272" stroke-width="2.2"/>
+          <path d="M24 58L76 22l52 36" stroke="#ff7272" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="64" y="76" width="24" height="30" rx="3" fill="#ff727222" stroke="#ff7272" stroke-width="2"/>
+          <circle cx="176" cy="48" r="14" fill="#ff727222" stroke="#ff7272" stroke-width="2.2"/>
+          <path d="M154 96c2-16 11-26 22-26s20 10 22 26" stroke="#ff7272" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M126 78h22" stroke="#ff7272" stroke-width="2" stroke-dasharray="4 4"/>
+          <rect x="192" y="64" width="24" height="20" rx="4" fill="#f2c46d22" stroke="#f2c46d" stroke-width="2"/>
+        </svg>
+        <div class="label">Coeficiente de Pearson</div><div class="metric red">+0.979</div><div class="rule"></div>
+        <div class="label">Variación compartida (r²)</div><div class="metric">95.8%</div>
+        <span class="pill red" style="margin-top:8px">Presión muy alta</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 04 VARIABLE M1 -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">03 / Variable M₁ · Presión familiar</div>
+    <h2>Cuando el gasto se multiplica por tres</h2>
+    <p class="lead">Los nacimientos de trillizos o más en Estados Unidos siguen muy de cerca a una segunda variable de los registros oficiales.</p>
+    <div class="grid" style="margin-top:16px">
+      <div class="span8"><div class="chartwrap">
+        <div class="charthead"><h3>Variable M₁ y tasa de nacimientos múltiples</h3><span class="chartmeta">2002—2021 · n = 20</span></div>
+        <svg class="chart" id="chartMelissa" viewBox="0 0 760 280"></svg>
+        <div class="legend"><span><i class="swatch" style="background:var(--teal)"></i>Variable M₁ (índice)</span><span><i class="swatch" style="background:var(--blue)"></i>Nacimientos de trillizos o más (índice)</span></div>
+        <div class="chartfoot">*Series normalizadas (0–100) para comparar tendencias en el mismo periodo.</div>
+      </div></div>
+      <div class="card span4">
+        <svg class="scene-illu idle-float" viewBox="0 0 240 120" fill="none">
+          <g transform="translate(22,18)">
+            <circle cx="38" cy="34" r="18" fill="#f2c46d22" stroke="#f2c46d" stroke-width="2.2"/>
+            <path d="M18 76c0-13 9-20 20-20s20 7 20 20" stroke="#f2c46d" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="96" cy="26" r="18" fill="#f2c46d33" stroke="#f2c46d" stroke-width="2.4"/>
+            <path d="M76 70c0-13 9-20 20-20s20 7 20 20" stroke="#f2c46d" stroke-width="2.4" stroke-linecap="round"/>
+            <circle cx="154" cy="34" r="18" fill="#f2c46d22" stroke="#f2c46d" stroke-width="2.2"/>
+            <path d="M134 76c0-13 9-20 20-20s20 7 20 20" stroke="#f2c46d" stroke-width="2.2" stroke-linecap="round"/>
+            <text x="96" y="96" fill="#f2c46d" font-size="11" text-anchor="middle" font-family="DM Mono, monospace">×3 GASTOS</text>
+          </g>
+        </svg>
+        <div class="label">Coeficiente de Pearson</div><div class="metric amber">+0.980</div><div class="rule"></div>
+        <div class="label">Variación compartida (r²)</div><div class="metric">96.0%</div>
+        <span class="pill amber" style="margin-top:8px">Presión familiar</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 05 VARIABLE M2 -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">04 / Variable M₂ · Consumo desmedido</div>
+    <h2>El exceso de yogur congelado</h2>
+    <p class="lead">Cada porción parece un gasto menor, pero cuando el consumo per cápita de helado de yogur se sale de control, termina afectando el presupuesto familiar y la economía del día a día.</p>
+    <div class="grid" style="margin-top:16px">
+      <div class="span8"><div class="chartwrap">
+        <div class="charthead"><h3>Consumo de helado de yogur y Variable M₂</h3><span class="chartmeta">1990—2021 · n = 32</span></div>
+        <svg class="chart" id="chartMitch" viewBox="0 0 760 280"></svg>
+        <div class="legend"><span><i class="swatch" style="background:var(--teal)"></i>Consumo de yogur congelado (índice)</span><span><i class="swatch" style="background:var(--blue)"></i>Variable M₂ (índice)</span></div>
+        <div class="chartfoot">*Series normalizadas (0–100) para comparar tendencias en el mismo periodo.</div>
+      </div></div>
+      <div class="card span4">
+        <svg class="scene-illu idle-float-slow" viewBox="0 0 240 120" fill="none">
+          <path d="M90 56c0-18 14-30 30-30s30 12 30 30H90z" fill="#78aefc22" stroke="#78aefc" stroke-width="2.4"/>
+          <path d="M100 38c6-10 22-12 28-4" stroke="#55d6be" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M84 56h72l-12 46H96L84 56z" fill="#172536" stroke="#78aefc" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M142 26l22-14" stroke="#f2c46d" stroke-width="3" stroke-linecap="round"/>
+          <text x="120" y="84" fill="#78aefc" font-size="11" text-anchor="middle" font-family="DM Mono, monospace">$$$ / DÍA</text>
+        </svg>
+        <div class="label">Coeficiente de Pearson</div><div class="metric blue">+0.920</div><div class="rule"></div>
+        <div class="label">Variación compartida (r²)</div><div class="metric">84.6%</div>
+        <span class="pill" style="margin-top:8px">Fuga de presupuesto</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 06 CONVERGENCIA -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">05 / Convergencia sistémica · Fenómeno KMM</div>
+    <h2>Tres frentes sobre el mismo presupuesto.</h2>
+    <p class="lead">Si combinamos <strong>inseguridad en el hogar</strong>, <strong>nacimientos múltiples</strong> y el <strong>consumo excesivo de helado de yogur</strong>, el resultado es claro: a fin de mes cada vez alcanza para menos.</p>
+    <div class="grid" style="margin-top:18px">
+      <div class="card span4"><div class="label">Seguridad (K)</div><div class="metric red">−84.2%</div><p class="body">Cambio aproximado en la tasa de robos en Maryland (1985–2022).</p></div>
+      <div class="card span4"><div class="label">Demografía (M₁)</div><div class="metric amber">−56.3%</div><p class="body">Cambio aproximado en nacimientos múltiples (2002–2021).</p></div>
+      <div class="card span4"><div class="label">Consumo (M₂)</div><div class="metric blue">−67.9%</div><p class="body">Cambio aproximado en consumo de yogur congelado (1990–2021).</p></div>
+    </div>
+    <div class="rule"></div>
+    <div class="formula">ICP(t) = ⅓ · [Z<sub>K</sub> + Z<sub>M₁</sub> + Z<sub>M₂</sub>]</div>
+  </div></section>
+
+  <!-- 07 FACTOR ESTABILIZADOR J -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">06 / Factor estabilizador · Variable J</div>
+    <h2>¿Qué frena todo este desajuste?</h2>
+    <p class="lead">En los datos culturales aparece una cuarta variable con la correlación más alta de todo el estudio frente a la venta de álbumes musicales en Estados Unidos.</p>
+    <div class="grid" style="margin-top:16px">
+      <div class="span8"><div class="chartwrap">
+        <div class="charthead"><h3>Variable J y ventas de álbumes musicales</h3><span class="chartmeta">2007—2022 · n = 16</span></div>
+        <svg class="chart" id="chartJonathan" viewBox="0 0 760 280"></svg>
+        <div class="legend"><span><i class="swatch" style="background:var(--green)"></i>Variable J (índice)</span><span><i class="swatch" style="background:var(--blue)"></i>Ventas de álbumes (índice)</span></div>
+        <div class="chartfoot">*Series normalizadas (0–100) para comparar tendencias en el mismo periodo.</div>
+      </div></div>
+      <div class="card span4">
+        <svg class="scene-illu" viewBox="0 0 240 120" fill="none">
+          <g class="idle-spin" style="transform-origin:120px 60px">
+            <circle cx="120" cy="60" r="44" fill="#0f2d24" stroke="#76e0a5" stroke-width="2.6"/>
+            <circle cx="120" cy="60" r="32" stroke="#76e0a555" stroke-width="1.5" stroke-dasharray="10 8"/>
+            <circle cx="120" cy="60" r="20" stroke="#76e0a555" stroke-width="1.5"/>
+            <circle cx="120" cy="60" r="10" fill="#76e0a533" stroke="#76e0a5" stroke-width="2"/>
+          </g>
+          <path d="M180 34v28a6 6 0 11-4-5V40l16-4v22a6 6 0 11-4-5V30l-8 4z" fill="#76e0a5"/>
+        </svg>
+        <div class="label">Coeficiente de Pearson</div><div class="metric green">+0.989</div><div class="rule"></div>
+        <div class="label">Variación compartida (r²)</div><div class="metric">97.8%</div>
+        <span class="pill green" style="margin-top:8px">Factor estabilizador</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 08 FUNDAMENTOS ESTADÍSTICOS -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">07 / Fundamentos estadísticos</div>
+    <h2>¿Cómo medimos si dos variables coinciden?</h2>
+    <p class="lead">Para eso se usa la correlación de Pearson (r): resume en un número entre −1 y +1 qué tanto se parecen los movimientos de dos gráficas a lo largo del tiempo.</p>
+    <div class="formula" style="margin:20px 0">r = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) / √[Σ(x<sub>i</sub> − x̄)² · Σ(y<sub>i</sub> − ȳ)²]</div>
+    <div class="grid">
+      <div class="card span4"><div class="metric green">+1</div><h3>Misma dirección</h3><p class="body">Cuando una sube, la otra también sube.</p></div>
+      <div class="card span4"><div class="metric">0</div><h3>Sin relación</h3><p class="body">Cada una se mueve por su lado sin patrón claro.</p></div>
+      <div class="card span4"><div class="metric red">−1</div><h3>Dirección opuesta</h3><p class="body">Mientras una sube, la otra disminuye.</p></div>
+    </div>
+    <div class="callout" style="margin-top:16px"><strong>Importante:</strong> que dos gráficas se parezcan no demuestra automáticamente que una sea la causa de la otra.</div>
+  </div></section>
+
+  <!-- 09 EVIDENCIA EMPÍRICA -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">08 / Resumen de correlaciones</div>
+    <h2>Cuatro cifras demasiado altas para ignorarlas</h2>
+    <div class="grid" style="margin-top:18px">
+      <div class="card span6"><div class="label">Variable K · Seguridad</div><div class="metric red">+0.979</div><div class="bar"><span data-width="97.9%" style="background:var(--red)"></span></div><p class="body">Robos en viviendas (Maryland)</p></div>
+      <div class="card span6"><div class="label">Variable M₁ · Demografía</div><div class="metric amber">+0.980</div><div class="bar"><span data-width="98%" style="background:var(--amber)"></span></div><p class="body">Nacimientos de trillizos o más (EE. UU.)</p></div>
+      <div class="card span6"><div class="label">Variable M₂ · Consumo</div><div class="metric blue">+0.920</div><div class="bar"><span data-width="92%" style="background:var(--blue)"></span></div><p class="body">Consumo de helado de yogur</p></div>
+      <div class="card span6"><div class="label">Variable J · Estabilizador</div><div class="metric green">+0.989</div><div class="bar"><span data-width="98.9%" style="background:var(--green)"></span></div><p class="body">Ventas de álbumes musicales (EE. UU.)</p></div>
+    </div>
+  </div></section>
+
+  <!-- 10 MONITOR CENTRAL INTERACTIVO (Sección 09) -->
+  <section class="slide"><div class="slide-inner">
+    <div class="dash-head">
+      <div>
+        <div class="eyebrow" style="margin-bottom:6px">09 / Simulación en vivo</div>
+        <h2 style="margin-bottom:0;font-size:clamp(22px,3vw,34px)">Monitor: ¿Por qué no alcanza? (KMMJ)</h2>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn red" onclick="runConvergence()">1. Simular descontrol KMM</button>
+        <button class="ctrl-btn green" id="btnIntervene" onclick="runInterventionStep()" disabled>2. Activar freno J (0/3)</button>
+        <button class="ctrl-btn amber" onclick="openPearson()">3. Ver fórmula de Pearson</button>
+        <button class="ctrl-btn blue" onclick="revealAll()">4. Desglosar indicadores</button>
+      </div>
+    </div>
+
+    <div class="chartwrap">
+      <div class="charthead">
+        <h3 id="mainTitle">Índice Conjunto KMM (Presión sobre el presupuesto)</h3>
+        <span class="badge-risk" id="riskBadge">PRESIÓN: 22.0%</span>
+      </div>
+      <svg class="chart" viewBox="0 0 900 116" style="height:116px" preserveAspectRatio="none">
+        <line class="gridline" x1="0" y1="26" x2="900" y2="26"/>
+        <line class="gridline" x1="0" y1="60" x2="900" y2="60"/>
+        <line class="gridline" x1="0" y1="94" x2="900" y2="94"/>
+        <line class="axis" x1="0" y1="108" x2="900" y2="108"/>
+        <path id="mainCurve" class="chart-path" stroke="#ff7272" d="M 0,94 L 150,90 L 300,86 L 450,84 L 600,82 L 750,80 L 900,78"/>
+      </svg>
+    </div>
+
+    <div class="mini-grid">
+      <div class="mini-card" id="cardK">
+        <div class="mini-top"><span class="mini-name" id="nameK">Variable K</span><span class="mini-val" style="color:var(--red)" id="valK">24%</span></div>
+        <svg class="chart" viewBox="0 0 220 66" style="height:60px" preserveAspectRatio="none"><path id="curveK" class="chart-path" stroke="#ff7272" d="M 0,53 L 44,50 L 88,47 L 132,45 L 176,43 L 220,42"/></svg>
+        <div class="mini-desc" id="descK">Robos en viviendas (Maryland).</div>
+        <div class="mini-full"><strong>La popularidad del nombre Kevin</strong> vs. robos en viviendas.</div>
+        <div class="mini-src">r = +0.979 · 1985–2022 · Tyler Vigen, #7,898.</div>
+      </div>
+      <div class="mini-card" id="cardM1">
+        <div class="mini-top"><span class="mini-name" id="nameM1">Variable M₁</span><span class="mini-val" style="color:var(--amber)" id="valM1">21%</span></div>
+        <svg class="chart" viewBox="0 0 220 66" style="height:60px" preserveAspectRatio="none"><path id="curveM1" class="chart-path" stroke="#f2c46d" d="M 0,55 L 44,52 L 88,49 L 132,47 L 176,45 L 220,44"/></svg>
+        <div class="mini-desc" id="descM1">Nacimientos de trillizos o más.</div>
+        <div class="mini-full"><strong>La popularidad del nombre Melissa</strong> vs. nacimientos múltiples.</div>
+        <div class="mini-src">r = +0.980 · 2002–2021 · Tyler Vigen, #44,945.</div>
+      </div>
+      <div class="mini-card" id="cardM2">
+        <div class="mini-top"><span class="mini-name" id="nameM2">Variable M₂</span><span class="mini-val" style="color:var(--blue)" id="valM2">19%</span></div>
+        <svg class="chart" viewBox="0 0 220 66" style="height:60px" preserveAspectRatio="none"><path id="curveM2" class="chart-path" stroke="#78aefc" d="M 0,57 L 44,54 L 88,51 L 132,49 L 176,47 L 220,46"/></svg>
+        <div class="mini-desc" id="descM2">Consumo de helado de yogur.</div>
+        <div class="mini-full"><strong>La popularidad del nombre Mitch</strong> vs. helado de yogur.</div>
+        <div class="mini-src">r = +0.920 · 1990–2021 · Registrado como Mitchell (Tyler Vigen, #30,846).</div>
+      </div>
+      <div class="mini-card is-j" id="cardJ">
+        <div class="mini-top"><span class="mini-name" id="nameJ">Variable J</span><span class="mini-val" style="color:var(--green)" id="valJ">5%</span></div>
+        <svg class="chart" viewBox="0 0 220 66" style="height:60px" preserveAspectRatio="none"><path id="curveJ" class="chart-path" stroke="#76e0a5" d="M 0,59 L 44,58 L 88,57 L 132,57 L 176,56 L 220,55"/></svg>
+        <div class="mini-desc" id="descJ">Ventas de álbumes musicales.</div>
+        <div class="mini-full"><strong>La popularidad del nombre Jonathan</strong> vs. venta de discos.</div>
+        <div class="mini-src">r = +0.989 · 2007–2022 · Tyler Vigen, #34,845.</div>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 11 PLAN DE EMERGENCIA ABSURDO -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">10 / Medidas urgentes</div>
+    <h2>Qué hacer para recuperar el equilibrio</h2>
+    <p class="lead">Si la estabilidad depende de aumentar la popularidad del nombre <strong>Jonathan</strong> y frenar las otras tres variables, este es el plan de acción que habría que aplicar hoy mismo:</p>
+    <div class="grid" style="margin-top:18px">
+      <div class="card span6">
+        <svg class="mini-illu idle-spin" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="16" stroke="#76e0a5" stroke-width="2.5"/><circle cx="24" cy="24" r="5" stroke="#76e0a5" stroke-width="2"/></svg>
+        <div class="label" style="color:var(--green)">Frente discos · Cambio de nombre</div>
+        <h3>Trámite rápido a Jonathan</h3>
+        <p class="body">Adoptar el nombre <strong>Jonathan</strong> (o la variante aprobada <strong>Johana</strong>) para impulsar la venta de discos y redirigir el consumo hacia la música.</p>
+      </div>
+      <div class="card span6">
+        <svg class="mini-illu idle-float" viewBox="0 0 48 48" fill="none"><path d="M8 22L24 9l16 13v17H8V22z" stroke="#ff7272" stroke-width="2.5"/><path d="M24 19v12M18 25h12" stroke="#ff7272" stroke-width="2.5" stroke-linecap="round"/></svg>
+        <div class="label" style="color:var(--red)">Frente Kevin · Seguridad</div>
+        <h3>Aporte voluntario en lugar de robo</h3>
+        <p class="body">Todo Kevin presente queda bajo supervisión preventiva y deberá cambiar cualquier impulso ajeno por una colaboración voluntaria para el Jonathan más cercano.</p>
+      </div>
+      <div class="card span6">
+        <svg class="mini-illu idle-float-slow" viewBox="0 0 48 48" fill="none"><circle cx="16" cy="20" r="5" stroke="#f2c46d" stroke-width="2.5"/><circle cx="32" cy="20" r="5" stroke="#f2c46d" stroke-width="2.5"/><circle cx="24" cy="14" r="5" stroke="#f2c46d" stroke-width="2.5"/><path d="M10 38c0-5 5-9 14-9s14 4 14 9" stroke="#f2c46d" stroke-width="2.5"/></svg>
+        <div class="label" style="color:var(--amber)">Frente Melissa · Natalidad</div>
+        <h3>Protocolo de trillizos</h3>
+        <p class="body">En caso de tener trillizos, los tres se registran como <strong>Jonathan</strong> (I, II y III) para que el efecto estabilizador compense los gastos de crianza.</p>
+      </div>
+      <div class="card span6">
+        <svg class="mini-illu idle-float" viewBox="0 0 48 48" fill="none"><path d="M15 22c0-6 4-11 9-11s9 5 9 11H15z" stroke="#78aefc" stroke-width="2.5"/><path d="M13 22h22l-4 18H17L13 22z" stroke="#78aefc" stroke-width="2.5"/></svg>
+        <div class="label" style="color:var(--blue)">Frente Mitch · Yogur congelado</div>
+        <h3>Límite al helado de yogur</h3>
+        <p class="body">Por cada porción de yogur congelado que se compre en la semana, deberá adquirirse un álbum musical para compensar el exceso en el presupuesto familiar.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- 12 CONCLUSIONES Y ADVERTENCIA -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">11 / Conclusiones finales</div>
+    <div class="bigcenter">
+      <div class="kicker">Veredicto del comité</div>
+      <h2>La estabilidad económica depende de una sola palabra:</h2>
+      <div class="revealname idle-pulse" style="color:var(--green);margin:14px 0">JONATHAN</div>
+      <p class="lead" style="margin:0 auto">Mientras más popular sea el nombre <strong>Jonathan</strong>, menor es la presión sobre el presupuesto y más estable se mantiene el sistema. Los datos hablan por sí solos.</p>
+    </div>
+    <div class="rule"></div>
+    <div class="callout"><strong>Nota metodológica:</strong> Estos cuatro pares provienen de <em>correlaciones espurias</em> reales. En estadística, <strong>correlación no implica causalidad</strong>. Aun así, por pura prudencia, no conviene ignorar los números.</div>
+  </div></section>
+
+  <!-- 13 REFERENCIAS APA 7 -->
+  <section class="slide"><div class="slide-inner">
+    <div class="eyebrow">12 / Referencias bibliográficas</div>
+    <h2>Fuentes (APA 7)</h2>
+    <div class="rule"></div>
+    <div class="ref">Vigen, T. (s. f.). <em>Popularity of the first name Kevin correlates with burglaries in Maryland</em> (No. 7,898). Spurious Correlations. <a href="https://www.tylervigen.com/spurious/correlation/7898_popularity-of-the-first-name-kevin_correlates-with_burglaries-in-maryland" target="_blank" rel="noreferrer">https://www.tylervigen.com/spurious/correlation/7898</a></div>
+    <div class="ref">Vigen, T. (s. f.). <em>Popularity of the first name Melissa correlates with US birth rates of triplets or more</em> (No. 44,945). Spurious Correlations. <a href="https://www.tylervigen.com/spurious/correlation/44945_popularity-of-the-first-name-melissa_correlates-with_us-birth-rates-of-triplets-or-more" target="_blank" rel="noreferrer">https://www.tylervigen.com/spurious/correlation/44945</a></div>
+    <div class="ref">Vigen, T. (s. f.). <em>Frozen yogurt consumption correlates with popularity of the first name Mitchell</em> (No. 30,846). Spurious Correlations. <a href="https://tylervigen.com/spurious/correlation/30846_frozen-yogurt-consumption_correlates-with_popularity-of-the-first-name-mitchell" target="_blank" rel="noreferrer">https://tylervigen.com/spurious/correlation/30846</a></div>
+    <div class="ref">Vigen, T. (s. f.). <em>Popularity of the first name Jonathan correlates with United States music album sales</em> (No. 34,845). Spurious Correlations. <a href="https://www.tylervigen.com/spurious/correlation/34845_popularity-of-the-first-name-jonathan_correlates-with_united-states-music-album-sales" target="_blank" rel="noreferrer">https://www.tylervigen.com/spurious/correlation/34845</a></div>
+    <div class="ref">Vigen, T. (s. f.). <em>About Spurious Correlations</em>. <a href="https://www.tylervigen.com/about-spurious-correlations" target="_blank" rel="noreferrer">https://www.tylervigen.com/about-spurious-correlations</a></div>
+  </div></section>
+</main>
+
+<!-- MODAL FÓRMULA DE PEARSON (OFUSCADO SIN SPOILER) -->
+<div class="overlay" id="pearsonOverlay" onclick="if(event.target===this) closePearson()">
+  <div class="modal">
+    <div class="eyebrow" style="justify-content:center">Verificación estadística · Sustitución en vivo</div>
+    <h2>¿Cómo se calcula cada coeficiente?</h2>
+    <div class="sub-tabs">
+      <button class="sub-tag active" onclick="setPearsonCase(0,this)">Fórmula base</button>
+      <button class="sub-tag" onclick="setPearsonCase(1,this)">Variable K</button>
+      <button class="sub-tag" onclick="setPearsonCase(2,this)">Variable M₁</button>
+      <button class="sub-tag" onclick="setPearsonCase(3,this)">Variable M₂</button>
+      <button class="sub-tag" onclick="setPearsonCase(4,this)">Variable J</button>
+    </div>
+    <div class="formula" id="pearsonFormula">r = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) / √[Σ(x<sub>i</sub> − x̄)² · Σ(y<sub>i</sub> − ȳ)²]</div>
+    <p class="body" id="pearsonDesc" style="margin-bottom:20px">Aquí <em>x</em> representa la variación anual del indicador en los registros civiles y <em>y</em> el fenómeno económico o social analizado. Selecciona cada variable para ver el resultado.</p>
+    <button class="ctrl-btn green" onclick="proceedToReveal()">Continuar al desglose →</button>
+  </div>
+</div>
+
+<footer class="nav">
+  <div class="navleft"><button class="navbtn" id="prev">← Anterior</button><span class="counter" id="counter">01 / 13</span></div>
+  <div class="dots" id="dots"></div>
+  <div class="navright"><button class="navbtn" onclick="resetSim()">↺ Reiniciar</button><button class="navbtn" id="fullscreen">⛶ Pantalla completa</button><button class="navbtn primary" id="next">Siguiente →</button></div>
+</footer>
+</div>
+
+<script>
+// Partículas y líneas de luz tenues en el fondo (Canvas)
+(function(){
+  const canvas = document.getElementById('bgCanvas');
+  const ctx = canvas.getContext('2d');
+  let w, h, particles = [];
+  const count = 46;
+  function resize(){
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  function init(){
+    resize();
+    particles = Array.from({length:count}, () => ({
+      x: Math.random()*w,
+      y: Math.random()*h,
+      vx: (Math.random()-.5)*0.32,
+      vy: (Math.random()-.5)*0.32,
+      r: Math.random()*1.6 + 0.6
+    }));
+  }
+  function step(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<particles.length;i++){
+      const p = particles[i];
+      p.x += p.vx; p.y += p.vy;
+      if(p.x < 0 || p.x > w) p.vx *= -1;
+      if(p.y < 0 || p.y > h) p.vy *= -1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(85,214,190,0.32)';
+      ctx.fill();
+      for(let j=i+1;j<particles.length;j++){
+        const q = particles[j];
+        const dx = p.x - q.x, dy = p.y - q.y;
+        const dist = Math.hypot(dx, dy);
+        if(dist < 145){
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(q.x, q.y);
+          ctx.strokeStyle = `rgba(120,174,252,${(1 - dist/145)*0.12})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(step);
+  }
+  window.addEventListener('resize', resize);
+  init();
+  step();
+})();
+
+const DATA = {
+ kevin:{years:Array.from({length:38},(_,i)=>1985+i),a:[18960,20082,20557,20283,21308,20483,20341,19701,19136,17367,15917,14621,13326,12525,12292,12702,12629,12076,11761,11266,10946,10806,10559,9807,8799,7333,6582,6238,5951,5913,5195,4555,3838,3142,2621,2383,2103,2060],b:[1206.6,1245.6,1162.5,1178.6,1123.5,1119.9,1157.6,1131.2,1132.8,1043.4,1057.5,992.3,940.7,922.9,835.9,744.4,771.5,729.6,701,660,642.7,667,660.2,689.6,647.5,634.4,613.5,574.4,538,470.8,440.9,412.2,390.5,313.3,278.6,252,210.9,190.2]},
+ melissa:{years:Array.from({length:20},(_,i)=>2002+i),a:[3777,3509,3345,3095,2898,2510,2523,2337,1951,1709,1771,1592,1508,1288,1236,1169,1117,933,887,834],b:[183,186,180,170,156,151,148,152,138,137,124.4,119.5,113.5,103.6,101.4,101.6,93,87.7,79.6,80]},
+ mitch:{years:Array.from({length:32},(_,i)=>1990+i),a:[2.8,3.5,3.1,3.4,3.4,3.4,2.5,2,2.1,2,2,1.5,1.5,1.5,1.3,1.3,1.3,1.5,1.5,.9,1,1.2,1.1,1.4,1.3,1.4,1.2,1.2,1,1,.6,.9],b:[4041,3904,4149,4620,5391,4752,4411,4082,3641,3229,2996,2589,2192,1900,1665,1462,1260,1118,989,866,743,676,588,616,569,478,465,401,405,357,342,304]},
+ jonathan:{years:Array.from({length:16},(_,i)=>2007+i),a:[13826,12914,11398,11152,10267,9374,8582,8126,7660,6989,6526,5771,5463,4750,4446,4183],b:[500500000,428400000,373900000,326200000,331000000,316000000,289400000,257000000,240700000,205500000,169100000,141000000,112750000,102400000,109000000,100090000]}
+};
+
+const slides=[...document.querySelectorAll('.slide')],progress=document.getElementById('progress'),counter=document.getElementById('counter'),dots=document.getElementById('dots');
+const MONITOR_INDEX = 9; // Diapositiva 10 (etiquetada como 09 / Simulación en vivo)
+let current=0,drawn=new Set(),jStep=0;
+let doneConvergence=false, donePearson=false, doneReveal=false;
+
+function updateNextLock(){
+  const nextBtn = document.getElementById('next');
+  if(current === MONITOR_INDEX){
+    const allDone = doneConvergence && (jStep >= 3) && donePearson && doneReveal;
+    nextBtn.disabled = !allDone;
+    nextBtn.title = allDone ? '' : 'Completa todas las acciones del monitor antes de continuar';
+  } else {
+    nextBtn.disabled = false;
+    nextBtn.title = '';
+  }
+}
+
+slides.forEach((s,i)=>{const d=document.createElement('span');d.className='dot'+(i===0?' active':'');dots.appendChild(d);d.addEventListener('click',()=>go(i))});
+
+function go(i){
+  i=Math.max(0,Math.min(slides.length-1,i));
+  // Evita saltar más allá del monitor si aún no se completaron sus funciones
+  if(current === MONITOR_INDEX && i > MONITOR_INDEX){
+    const allDone = doneConvergence && (jStep >= 3) && donePearson && doneReveal;
+    if(!allDone) return;
+  }
+  slides[current].classList.remove('active');
+  current=i;
+  slides[current].classList.add('active');
+  slides[current].scrollTop=0;
+  counter.textContent=String(i+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  progress.style.width=((i+1)/slides.length*100)+'%';
+  [...dots.children].forEach((d,j)=>d.classList.toggle('active',j===i));
+  document.getElementById('prev').disabled=i===0;
+  document.getElementById('next').textContent=i===slides.length-1?'Volver al inicio ↺':'Siguiente →';
+  slides[i].querySelectorAll('.chart').forEach(c=>{if(c.id && !drawn.has(c.id)){c.classList.add('drawn');drawn.add(c.id)}});
+  slides[i].querySelectorAll('.bar span[data-width]').forEach(b=>b.style.width=b.dataset.width);
+  updateNextLock();
+}
+document.getElementById('prev').onclick=()=>go(current-1);
+document.getElementById('next').onclick=()=>go(current===slides.length-1?0:current+1);
+document.getElementById('fullscreen').onclick=()=>{if(!document.fullscreenElement)document.documentElement.requestFullscreen?.();else document.exitFullscreen?.()};
+document.addEventListener('keydown',e=>{
+  if(document.getElementById('pearsonOverlay').classList.contains('show')){if(e.key==='Escape')closePearson();return;}
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(current+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){go(current-1)}
+  if(e.key.toLowerCase()==='f')document.getElementById('fullscreen').click();
+});
+
+function norm(a){const mn=Math.min(...a),mx=Math.max(...a);return a.map(v=>mx===mn?50:12+(v-mn)/(mx-mn)*76)}
+function path(vals,x0,y0,w,h){return vals.map((v,i)=>(i?'L':'M')+(x0+i*w/(vals.length-1)).toFixed(1)+','+(y0+(100-v)/100*h).toFixed(1)).join(' ')}
+function drawChart(id,d){
+  const svg=document.getElementById(id),x0=48,y0=20,w=680,h=210,a=norm(d.a),b=norm(d.b);
+  let htm='';
+  for(let j=0;j<=4;j++){let y=y0+j*h/4;htm+=`<line class="gridline" x1="${x0}" y1="${y}" x2="${x0+w}" y2="${y}"/><text class="tick" x="8" y="${y+4}">${100-j*25}</text>`}
+  htm+=`<line class="axis" x1="${x0}" y1="${y0+h}" x2="${x0+w}" y2="${y0+h}"/>`;
+  [0,.25,.5,.75,1].forEach(p=>{const x=x0+p*w,yr=d.years[Math.round(p*(d.years.length-1))];htm+=`<text class="tick" text-anchor="middle" x="${x}" y="${y0+h+20}">${yr}</text>`});
+  htm+=`<path class="lineA" d="${path(a,x0,y0,w,h)}"/><path class="lineB" d="${path(b,x0,y0,w,h)}"/>`;
+  [a,b].forEach((arr,k)=>arr.forEach((v,i)=>{if(i%Math.ceil(arr.length/12)===0||i===arr.length-1){const x=x0+i*w/(arr.length-1),y=y0+(100-v)/100*h;htm+=`<circle class="point" cx="${x}" cy="${y}" r="3" style="animation-delay:${i*.018}s;fill:${k?'#78aefc':'#55d6be'}"/>`}}));
+  svg.innerHTML=htm;
+}
+drawChart('chartKevin',DATA.kevin);
+drawChart('chartMelissa',DATA.melissa);
+drawChart('chartMitch',DATA.mitch);
+drawChart('chartJonathan',DATA.jonathan);
+
+function runConvergence(){
+  doneConvergence=true;
+  jStep=0;
+  document.getElementById('curveK').setAttribute('d','M 0,53 L 44,38 L 88,26 L 132,16 L 176,8 L 220,5');
+  document.getElementById('valK').textContent='95%';
+  document.getElementById('curveM1').setAttribute('d','M 0,55 L 44,40 L 88,28 L 132,18 L 176,10 L 220,7');
+  document.getElementById('valM1').textContent='92%';
+  document.getElementById('curveM2').setAttribute('d','M 0,57 L 44,43 L 88,31 L 132,20 L 176,12 L 220,8');
+  document.getElementById('valM2').textContent='89%';
+  document.getElementById('mainCurve').setAttribute('d','M 0,94 L 150,74 L 300,52 L 450,32 L 600,17 L 750,8 L 900,5');
+  document.getElementById('mainCurve').setAttribute('stroke','#ff7272');
+  const b=document.getElementById('riskBadge');b.textContent='CRÍTICO: 99.4%';b.classList.remove('safe');
+  const btn=document.getElementById('btnIntervene');btn.disabled=false;btn.textContent='2. Activar freno J (0/3)';
+  document.getElementById('mainTitle').textContent='Índice Conjunto KMM (Presión sobre el presupuesto)';
+  ['cardK','cardM1','cardM2'].forEach(id=>document.getElementById(id).classList.remove('acting'));
+  updateNextLock();
+}
+
+function runInterventionStep(){
+  jStep++;
+  const btn=document.getElementById('btnIntervene');
+  const b=document.getElementById('riskBadge');
+  if(jStep===1){
+    document.getElementById('curveJ').setAttribute('d','M 0,58 L 44,50 L 88,42 L 132,34 L 176,28 L 220,24');
+    document.getElementById('valJ').textContent='38%';
+    document.getElementById('curveK').setAttribute('d','M 0,8 L 44,23 L 88,38 L 132,50 L 176,58 L 220,62');
+    document.getElementById('valK').textContent='1.1%';
+    document.getElementById('descK').textContent='Las personas compran música y permanecen en casa: K bajo control.';
+    document.getElementById('cardK').classList.add('acting');
+    document.getElementById('mainCurve').setAttribute('d','M 0,8 L 150,18 L 300,32 L 450,42 L 600,48 L 750,52 L 900,55');
+    document.getElementById('mainCurve').setAttribute('stroke','#f2c46d');
+    b.textContent='PRESIÓN: 64.2%';
+    btn.textContent='2. Frenar M₁ (1/3)';
+  } else if(jStep===2){
+    document.getElementById('curveJ').setAttribute('d','M 0,58 L 44,46 L 88,34 L 132,24 L 176,16 L 220,12');
+    document.getElementById('valJ').textContent='71%';
+    document.getElementById('curveM1').setAttribute('d','M 0,10 L 44,25 L 88,40 L 132,51 L 176,59 L 220,62');
+    document.getElementById('valM1').textContent='0.7%';
+    document.getElementById('descM1').textContent='La música reduce la tensión y modera los nacimientos múltiples.';
+    document.getElementById('cardK').classList.remove('acting');
+    document.getElementById('cardM1').classList.add('acting');
+    document.getElementById('mainCurve').setAttribute('d','M 0,8 L 150,26 L 300,46 L 450,62 L 600,76 L 750,84 L 900,88');
+    document.getElementById('mainCurve').setAttribute('stroke','#78aefc');
+    b.textContent='PRESIÓN: 28.5%';
+    btn.textContent='2. Frenar M₂ (2/3)';
+  } else if(jStep===3){
+    document.getElementById('curveJ').setAttribute('d','M 0,58 L 44,44 L 88,29 L 132,16 L 176,8 L 220,4');
+    document.getElementById('valJ').textContent='99%';
+    document.getElementById('curveM2').setAttribute('d','M 0,12 L 44,27 L 88,42 L 132,53 L 176,60 L 220,63');
+    document.getElementById('valM2').textContent='0.4%';
+    document.getElementById('descM2').textContent='La compra de álbumes reduce el exceso de consumo de helado de yogur.';
+    document.getElementById('cardM1').classList.remove('acting');
+    document.getElementById('cardM2').classList.add('acting');
+    document.getElementById('mainCurve').setAttribute('d','M 0,8 L 150,30 L 300,56 L 450,76 L 600,96 L 750,104 L 900,108');
+    document.getElementById('mainCurve').setAttribute('stroke','#76e0a5');
+    b.textContent='RESIDUAL: 0.5%';
+    b.classList.add('safe');
+    btn.textContent='✓ J estabilizó todo KMM (3/3)';
+    btn.disabled=true;
+  }
+  updateNextLock();
+}
+
+function openPearson(){donePearson=true;document.getElementById('pearsonOverlay').classList.add('show');updateNextLock();}
+function closePearson(){document.getElementById('pearsonOverlay').classList.remove('show')}
+function proceedToReveal(){closePearson();revealAll();}
+
+const pCases=[
+  {f:'r = Σ(x<sub>i</sub> − x̄)(y<sub>i</sub> − ȳ) / √[Σ(x<sub>i</sub> − x̄)² · Σ(y<sub>i</sub> − ȳ)²]',d:'Aquí <em>x</em> representa la variación anual del indicador en los registros civiles y <em>y</em> el fenómeno económico o social analizado. Selecciona cada variable para ver el resultado.'},
+  {f:'r = Correlación(<span class="formula-highlight">Variable K</span>, Robos en Maryland) = <span style="color:#ff7272">+0.979</span>',d:'El incremento de la variable <strong>K</strong> en los registros civiles sigue un ritmo casi idéntico al de los robos en viviendas en Maryland (1985–2022).'},
+  {f:'r = Correlación(<span class="formula-highlight">Variable M₁</span>, Trillizos en EE. UU.) = <span style="color:#f2c46d">+0.980</span>',d:'La variación de la variable <strong>M₁</strong> en los registros oficiales acompaña durante 20 años a los nacimientos de trillizos o más.'},
+  {f:'r = Correlación(<span class="formula-highlight">Variable M₂</span>, Helado de yogur) = <span style="color:#78aefc">+0.920</span>',d:'El comportamiento de la variable <strong>M₂</strong> en el índice estadístico coincide con la tendencia del consumo de yogur congelado.'},
+  {f:'r = Correlación(<span class="formula-highlight">Variable J</span>, Ventas de discos) = <span style="color:#76e0a5">+0.989</span>',d:'La variación de la variable <strong>J</strong> en las series históricas registra la correlación más alta de todo el estudio.'}
+];
+function setPearsonCase(idx,el){
+  document.querySelectorAll('.sub-tag').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('pearsonFormula').innerHTML=pCases[idx].f;
+  document.getElementById('pearsonDesc').innerHTML=pCases[idx].d;
+}
+
+function revealAll(){
+  doneReveal=true;
+  ['cardK','cardM1','cardM2','cardJ'].forEach(id=>document.getElementById(id).classList.add('revealed'));
+  document.getElementById('nameK').textContent='KEVIN';
+  document.getElementById('nameM1').textContent='MELISSA';
+  document.getElementById('nameM2').textContent='MITCH';
+  document.getElementById('nameJ').textContent='JONATHAN';
+  updateNextLock();
+}
+
+function resetSim(){
+  doneConvergence=false;donePearson=false;doneReveal=false;jStep=0;
+  go(0);
+  document.getElementById('curveK').setAttribute('d','M 0,53 L 44,50 L 88,47 L 132,45 L 176,43 L 220,42');
+  document.getElementById('curveM1').setAttribute('d','M 0,55 L 44,52 L 88,49 L 132,47 L 176,45 L 220,44');
+  document.getElementById('curveM2').setAttribute('d','M 0,57 L 44,54 L 88,51 L 132,49 L 176,47 L 220,46');
+  document.getElementById('curveJ').setAttribute('d','M 0,59 L 44,58 L 88,57 L 132,57 L 176,56 L 220,55');
+  document.getElementById('mainCurve').setAttribute('d','M 0,94 L 150,90 L 300,86 L 450,84 L 600,82 L 750,80 L 900,78');
+  document.getElementById('mainCurve').setAttribute('stroke','#ff7272');
+  document.getElementById('valK').textContent='24%';document.getElementById('valM1').textContent='21%';
+  document.getElementById('valM2').textContent='19%';document.getElementById('valJ').textContent='5%';
+  document.getElementById('descK').textContent='Robos en viviendas (Maryland).';
+  document.getElementById('descM1').textContent='Nacimientos de trillizos o más.';
+  document.getElementById('descM2').textContent='Consumo de helado de yogur.';
+  const b=document.getElementById('riskBadge');b.textContent='PRESIÓN: 22.0%';b.classList.remove('safe');
+  const btn=document.getElementById('btnIntervene');btn.disabled=true;btn.textContent='2. Activar freno J (0/3)';
+  ['cardK','cardM1','cardM2','cardJ'].forEach(id=>document.getElementById(id).classList.remove('revealed','acting'));
+  document.getElementById('nameK').textContent='Variable K';
+  document.getElementById('nameM1').textContent='Variable M₁';
+  document.getElementById('nameM2').textContent='Variable M₂';
+  document.getElementById('nameJ').textContent='Variable J';
+  updateNextLock();
+}
+go(0);
+</script>
+</body>
+</html>
